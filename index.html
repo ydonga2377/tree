@@ -1,613 +1,679 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Family Tree (Vanshvruksha) — Donga &amp; Savaliya Families</title>
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Playfair Display & Poppins -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>Family Tree</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display & Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Poppins:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
 
-  <style>
-    :root {
-      --bg-cream: #FDFBF7;
-      --card-bg: #FFFFFF;
-      --text-main: #3B3632;
-      --text-muted: #756B62;
-      --border-soft: #E8DFD4;
-      --line-color: #CEC3B7;
-    }
-
-    * {
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      font-family: 'Poppins', sans-serif;
-      background-color: var(--bg-cream);
-      color: var(--text-main);
-      background-image: radial-gradient(#E8E0D5 0.75px, transparent 0.75px);
-      background-size: 22px 22px;
-      padding-bottom: env(safe-area-inset-bottom, 20px);
-    }
-
-    h1, h2, h3, .font-serif-title {
-      font-family: 'Playfair Display', serif;
-    }
-
-    /* Segmented pill tab active state */
-    .seg-tab {
-      transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
-    }
-    .seg-tab.active {
-      background-color: #FFFFFF;
-      color: #2F2925;
-      box-shadow: 0 3px 10px rgba(78, 62, 46, 0.09);
-    }
-
-    /* Smooth accordion body */
-    .branch-body {
-      display: grid;
-      grid-template-rows: 0fr;
-      transition: grid-template-rows 0.26s ease;
-    }
-    .branch-body.open {
-      grid-template-rows: 1fr;
-    }
-    .branch-body-inner {
-      overflow: hidden;
-    }
-
-    /* Chevron rotation */
-    .branch-chevron {
-      transition: transform 0.24s ease;
-    }
-    .branch-card.is-open .branch-chevron {
-      transform: rotate(180deg);
-    }
-
-    /* Vertical tree trunk & smooth elbow connectors */
-    .tree-children-list {
-      position: relative;
-      padding-left: 1.5rem;
-    }
-    .tree-item {
-      position: relative;
-    }
-    /* Vertical trunk segment */
-    .tree-item::before {
-      content: '';
-      position: absolute;
-      left: -1.05rem;
-      top: -0.75rem;
-      bottom: -0.75rem;
-      width: 2px;
-      background-color: var(--branch-line, var(--line-color));
-      border-radius: 999px;
-    }
-    .tree-item:first-child::before {
-      top: -0.5rem;
-    }
-    .tree-item:last-child::before {
-      bottom: calc(100% - 1.55rem);
-    }
-    /* Smooth rounded elbow curve to card */
-    .tree-item::after {
-      content: '';
-      position: absolute;
-      left: -1.05rem;
-      top: 1.55rem;
-      width: 0.9rem;
-      height: 2px;
-      background-color: var(--branch-line, var(--line-color));
-      border-bottom-left-radius: 8px;
-    }
-    /* Last child uses curved elbow border for polish */
-    .tree-item:last-child::before {
-      display: none;
-    }
-    .tree-item:last-child::after {
-      top: -0.55rem;
-      height: 2.15rem;
-      width: 0.95rem;
-      background-color: transparent;
-      border-left: 2px solid var(--branch-line, var(--line-color));
-      border-bottom: 2px solid var(--branch-line, var(--line-color));
-      border-bottom-left-radius: 12px;
-    }
-
-    /* Slightly tighter trunk offset for deeply nested children */
-    .tree-children-nested {
-      position: relative;
-      padding-left: 1.35rem;
-      margin-top: 0.65rem;
-    }
-    .tree-children-nested .tree-item::before {
-      left: -0.95rem;
-      top: -0.65rem;
-      bottom: -0.65rem;
-    }
-    .tree-children-nested .tree-item:first-child::before {
-      top: -0.55rem;
-    }
-    .tree-children-nested .tree-item::after {
-      left: -0.95rem;
-      top: 1.25rem;
-      width: 0.85rem;
-    }
-    .tree-children-nested .tree-item:last-child::after {
-      top: -0.55rem;
-      height: 1.85rem;
-      width: 0.85rem;
-    }
-
-    /* Highlighted search match */
-    .search-match {
-      box-shadow: 0 0 0 2.5px #B59F84, 0 8px 20px rgba(102, 82, 60, 0.12) !important;
-    }
-
-    /* Print Styles: expands all branches cleanly for PDF */
-    @media print {
-      @page {
-        size: portrait;
-        margin: 12mm;
+    <style>
+      :root {
+        --bg-cream: #fdfbf7;
+        --card-bg: #ffffff;
+        --text-main: #3b3632;
+        --text-muted: #756b62;
+        --border-soft: #e8dfd4;
+        --line-color: #cec3b7;
       }
+
+      * {
+        -webkit-tap-highlight-color: transparent;
+      }
+
       body {
-        background: #FFFFFF !important;
-        background-image: none !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
+        font-family: "Poppins", sans-serif;
+        background-color: var(--bg-cream);
+        color: var(--text-main);
+        background-image: radial-gradient(#e8e0d5 0.75px, transparent 0.75px);
+        background-size: 22px 22px;
+        padding-bottom: env(safe-area-inset-bottom, 20px);
       }
-      .no-print {
-        display: none !important;
-      }
-      .sticky-header {
-        position: static !important;
-        box-shadow: none !important;
-        background: #FFFFFF !important;
-        border-bottom: 1px solid #E5DDD3 !important;
-      }
-      .family-section {
-        display: block !important;
-        box-shadow: none !important;
-        border: 1px solid #E5DDD3 !important;
-        margin-bottom: 16px !important;
-        break-inside: auto;
-      }
-      .branch-body {
-        grid-template-rows: 1fr !important;
-      }
-      .branch-card {
-        break-inside: avoid;
-      }
-      .branch-chevron {
-        display: none !important;
-      }
-      .print-page-break {
-        page-break-before: always;
-      }
-    }
-  </style>
-</head>
-<body class="min-h-screen antialiased">
 
-  <!-- Sticky Mobile-First Header -->
-  <header class="sticky-header sticky top-0 z-40 bg-[#FDFBF7]/92 backdrop-blur-md border-b border-[#EAE0D5] shadow-[0_6px_24px_rgba(88,72,56,0.05)]">
-    <div class="max-w-2xl mx-auto px-4 pt-3 pb-3">
-      <!-- Top Title Row -->
-      <div class="flex items-center justify-between gap-3 mb-2.5">
-        <div class="min-w-0">
-          <h1 class="text-[19px] sm:text-2xl font-bold text-[#3B3632] leading-tight truncate">
-            Family Tree (Vanshvruksha)
-          </h1>
-          <p class="text-[11px] sm:text-xs text-[#7D7268] truncate">
-            Donga &amp; Savaliya Families
-          </p>
+      h1,
+      h2,
+      h3,
+      .font-serif-title {
+        font-family: "Playfair Display", serif;
+      }
+
+      /* Segmented pill tab active state */
+      .seg-tab {
+        transition:
+          background-color 0.2s ease,
+          color 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+      .seg-tab.active {
+        background-color: #ffffff;
+        color: #2f2925;
+        box-shadow: 0 3px 10px rgba(78, 62, 46, 0.09);
+      }
+
+      /* Smooth accordion body */
+      .branch-body {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows 0.26s ease;
+      }
+      .branch-body.open {
+        grid-template-rows: 1fr;
+      }
+      .branch-body-inner {
+        overflow: hidden;
+      }
+
+      /* Chevron rotation */
+      .branch-chevron {
+        transition: transform 0.24s ease;
+      }
+      .branch-card.is-open .branch-chevron {
+        transform: rotate(180deg);
+      }
+
+      /* Vertical tree trunk & smooth elbow connectors */
+      .tree-children-list {
+        position: relative;
+        padding-left: 1.5rem;
+      }
+      .tree-item {
+        position: relative;
+      }
+      /* Vertical trunk segment */
+      .tree-item::before {
+        content: "";
+        position: absolute;
+        left: -1.05rem;
+        top: -0.75rem;
+        bottom: -0.75rem;
+        width: 2px;
+        background-color: var(--branch-line, var(--line-color));
+        border-radius: 999px;
+      }
+      .tree-item:first-child::before {
+        top: -0.5rem;
+      }
+      .tree-item:last-child::before {
+        bottom: calc(100% - 1.55rem);
+      }
+      /* Smooth rounded elbow curve to card */
+      .tree-item::after {
+        content: "";
+        position: absolute;
+        left: -1.05rem;
+        top: 1.55rem;
+        width: 0.9rem;
+        height: 2px;
+        background-color: var(--branch-line, var(--line-color));
+        border-bottom-left-radius: 8px;
+      }
+      /* Last child uses curved elbow border for polish */
+      .tree-item:last-child::before {
+        display: none;
+      }
+      .tree-item:last-child::after {
+        top: -0.55rem;
+        height: 2.15rem;
+        width: 0.95rem;
+        background-color: transparent;
+        border-left: 2px solid var(--branch-line, var(--line-color));
+        border-bottom: 2px solid var(--branch-line, var(--line-color));
+        border-bottom-left-radius: 12px;
+      }
+
+      /* Slightly tighter trunk offset for deeply nested children */
+      .tree-children-nested {
+        position: relative;
+        padding-left: 1.35rem;
+        margin-top: 0.65rem;
+      }
+      .tree-children-nested .tree-item::before {
+        left: -0.95rem;
+        top: -0.65rem;
+        bottom: -0.65rem;
+      }
+      .tree-children-nested .tree-item:first-child::before {
+        top: -0.55rem;
+      }
+      .tree-children-nested .tree-item::after {
+        left: -0.95rem;
+        top: 1.25rem;
+        width: 0.85rem;
+      }
+      .tree-children-nested .tree-item:last-child::after {
+        top: -0.55rem;
+        height: 1.85rem;
+        width: 0.85rem;
+      }
+
+      /* Highlighted search match */
+      .search-match {
+        box-shadow:
+          0 0 0 2.5px #b59f84,
+          0 8px 20px rgba(102, 82, 60, 0.12) !important;
+      }
+
+      /* Print Styles: expands all branches cleanly for PDF */
+      @media print {
+        @page {
+          size: portrait;
+          margin: 12mm;
+        }
+        body {
+          background: #ffffff !important;
+          background-image: none !important;
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
+        .no-print {
+          display: none !important;
+        }
+        .sticky-header {
+          position: static !important;
+          box-shadow: none !important;
+          background: #ffffff !important;
+          border-bottom: 1px solid #e5ddd3 !important;
+        }
+        .family-section {
+          display: block !important;
+          box-shadow: none !important;
+          border: 1px solid #e5ddd3 !important;
+          margin-bottom: 16px !important;
+          break-inside: auto;
+        }
+        .branch-body {
+          grid-template-rows: 1fr !important;
+        }
+        .branch-card {
+          break-inside: avoid;
+        }
+        .branch-chevron {
+          display: none !important;
+        }
+        .print-page-break {
+          page-break-before: always;
+        }
+      }
+    </style>
+  </head>
+  <body class="min-h-screen antialiased">
+    <!-- Sticky Mobile-First Header -->
+    <header
+      class="sticky-header sticky top-0 z-40 bg-[#FDFBF7]/92 backdrop-blur-md border-b border-[#EAE0D5] shadow-[0_6px_24px_rgba(88,72,56,0.05)]"
+    >
+      <div class="max-w-2xl mx-auto px-4 pt-3 pb-3">
+        <!-- Top Title Row -->
+        <div class="flex items-center justify-between gap-3 mb-2.5">
+          <div class="min-w-0">
+            <h1
+              class="text-[19px] sm:text-2xl font-bold text-[#3B3632] leading-tight truncate"
+            >
+              Family Tree
+            </h1>
+            <p class="text-[11px] sm:text-xs text-[#7D7268] truncate"></p>
+          </div>
+
+          <!-- Compact Print Button -->
         </div>
 
-        <!-- Compact Print Button -->
-        <button
-          type="button"
-          onclick="window.print()"
-          aria-label="Print or Save as PDF"
-          title="Print / Save as PDF"
-          class="no-print shrink-0 min-h-[40px] px-3 rounded-full bg-[#EBF3EE] border border-[#BBD1C4] text-[#354E3E] text-xs font-medium inline-flex items-center gap-1.5 active:scale-95 transition"
+        <!-- Segmented Pill Tabs -->
+        <div
+          class="no-print grid grid-cols-3 gap-1 p-1 rounded-full bg-[#EFE8DF] border border-[#E2D8CC]"
+          role="tablist"
+          aria-label="Select family view"
         >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z"/>
+          <button
+            id="tab-paternal"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            onclick="setView('paternal')"
+            class="seg-tab min-h-[38px] px-2 rounded-full text-[12px] sm:text-[13px] font-medium text-[#6B6157]"
+          >
+            Donga Family
+          </button>
+          <button
+            id="tab-maternal"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            onclick="setView('maternal')"
+            class="seg-tab min-h-[38px] px-2 rounded-full text-[12px] sm:text-[13px] font-medium text-[#6B6157]"
+          >
+            Savaliya Family
+          </button>
+          <button
+            id="tab-all"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            onclick="setView('all')"
+            class="seg-tab active min-h-[38px] px-2 rounded-full text-[12px] sm:text-[13px] font-medium text-[#6B6157]"
+          >
+            All
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Single-Column Mobile-Friendly Content -->
+    <main class="max-w-2xl mx-auto px-4 py-4 space-y-5">
+      <!-- Search & Expand/Collapse Toolbar -->
+      <section
+        class="no-print bg-white/90 border border-[#EAE0D5] rounded-3xl p-3.5 shadow-[0_6px_20px_rgba(92,76,60,0.04)] space-y-2.5"
+      >
+        <!-- Search Input -->
+        <div class="relative">
+          <svg
+            class="w-4 h-4 text-[#8C8074] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"
+            />
           </svg>
-          <span class="hidden sm:inline">PDF</span>
-        </button>
-      </div>
+          <input
+            id="search-input"
+            type="search"
+            inputmode="search"
+            placeholder="Search any family member..."
+            oninput="handleSearch(this.value)"
+            class="w-full min-h-[44px] pl-10 pr-10 rounded-2xl bg-[#FAF6F1] border border-[#E5DBD0] text-[13.5px] text-[#3B3632] placeholder-[#95897D] focus:outline-none focus:ring-2 focus:ring-[#D2C2B0] focus:border-[#C5B39E]"
+          />
+          <button
+            id="search-clear"
+            type="button"
+            onclick="clearSearch()"
+            aria-label="Clear search"
+            class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full text-[#7C7167] hover:bg-[#EDE4D9] flex items-center justify-center text-base font-medium"
+          >
+            &times;
+          </button>
+        </div>
 
-      <!-- Segmented Pill Tabs -->
-      <div class="no-print grid grid-cols-3 gap-1 p-1 rounded-full bg-[#EFE8DF] border border-[#E2D8CC]" role="tablist" aria-label="Select family view">
-        <button
-          id="tab-paternal"
-          type="button"
-          role="tab"
-          aria-selected="false"
-          onclick="setView('paternal')"
-          class="seg-tab min-h-[38px] px-2 rounded-full text-[12px] sm:text-[13px] font-medium text-[#6B6157]"
-        >
-          Donga Family
-        </button>
-        <button
-          id="tab-maternal"
-          type="button"
-          role="tab"
-          aria-selected="false"
-          onclick="setView('maternal')"
-          class="seg-tab min-h-[38px] px-2 rounded-full text-[12px] sm:text-[13px] font-medium text-[#6B6157]"
-        >
-          Savaliya Family
-        </button>
-        <button
-          id="tab-all"
-          type="button"
-          role="tab"
-          aria-selected="true"
-          onclick="setView('all')"
-          class="seg-tab active min-h-[38px] px-2 rounded-full text-[12px] sm:text-[13px] font-medium text-[#6B6157]"
-        >
-          All
-        </button>
-      </div>
-    </div>
-  </header>
+        <!-- Compact Action Row -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              onclick="toggleAllBranches(true)"
+              class="min-h-[38px] px-3.5 rounded-full bg-[#FAF6F1] border border-[#E2D8CC] text-[#4E453D] text-xs font-medium active:scale-95 transition"
+            >
+              Expand All
+            </button>
+            <button
+              type="button"
+              onclick="toggleAllBranches(false)"
+              class="min-h-[38px] px-3.5 rounded-full bg-[#FAF6F1] border border-[#E2D8CC] text-[#4E453D] text-xs font-medium active:scale-95 transition"
+            >
+              Collapse All
+            </button>
+          </div>
+          <span
+            id="search-count"
+            class="text-[11px] font-medium text-[#7B7066]"
+          ></span>
+        </div>
+      </section>
 
-  <!-- Main Single-Column Mobile-Friendly Content -->
-  <main class="max-w-2xl mx-auto px-4 py-4 space-y-5">
+      <!-- Minimal Subtle Legend (Plain Text Only, Zero Symbols) -->
 
-    <!-- Search & Expand/Collapse Toolbar -->
-    <section class="no-print bg-white/90 border border-[#EAE0D5] rounded-3xl p-3.5 shadow-[0_6px_20px_rgba(92,76,60,0.04)] space-y-2.5">
-      <!-- Search Input -->
-      <div class="relative">
-        <svg class="w-4 h-4 text-[#8C8074] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
-        </svg>
-        <input
-          id="search-input"
-          type="search"
-          inputmode="search"
-          placeholder="Search any family member..."
-          oninput="handleSearch(this.value)"
-          class="w-full min-h-[44px] pl-10 pr-10 rounded-2xl bg-[#FAF6F1] border border-[#E5DBD0] text-[13.5px] text-[#3B3632] placeholder-[#95897D] focus:outline-none focus:ring-2 focus:ring-[#D2C2B0] focus:border-[#C5B39E]"
-        />
+      <!-- 1. PATERNAL SIDE: DONGA FAMILY -->
+      <section
+        id="section-paternal"
+        class="family-section bg-white/95 border border-[#EAE0D5] rounded-[2rem] p-4 sm:p-5 shadow-[0_10px_30px_rgba(92,76,60,0.05)]"
+      >
+        <div
+          class="flex items-end justify-between gap-2 pb-3 mb-4 border-b border-[#F1EAE1]"
+        >
+          <div>
+            <span
+              class="text-[10.5px] font-semibold tracking-widest uppercase text-[#8E8175]"
+              >1. Paternal Side</span
+            >
+            <h2 class="text-2xl font-bold text-[#3B3632]">Donga Family</h2>
+          </div>
+          <span class="text-[11px] font-medium text-[#8C8074]">3 branches</span>
+        </div>
+
+        <div id="paternal-tree-root"></div>
+      </section>
+
+      <!-- 2. MATERNAL SIDE: SAVALIYA FAMILY -->
+      <section
+        id="section-maternal"
+        class="family-section print-page-break bg-white/95 border border-[#EAE0D5] rounded-[2rem] p-4 sm:p-5 shadow-[0_10px_30px_rgba(92,76,60,0.05)]"
+      >
+        <div
+          class="flex items-end justify-between gap-2 pb-3 mb-4 border-b border-[#F1EAE1]"
+        >
+          <div>
+            <span
+              class="text-[10.5px] font-semibold tracking-widest uppercase text-[#8E8175]"
+              >2. Maternal Side</span
+            >
+            <h2 class="text-2xl font-bold text-[#3B3632]">Savaliya Family</h2>
+          </div>
+          <span class="text-[11px] font-medium text-[#8C8074]">5 branches</span>
+        </div>
+
+        <div id="maternal-tree-root"></div>
+      </section>
+
+      <!-- Empty search state -->
+      <div
+        id="no-results"
+        class="hidden text-center py-8 px-4 bg-white/90 border border-[#EAE0D5] rounded-3xl"
+      >
+        <p class="font-serif-title text-lg text-[#4A4139] mb-1">
+          No matching member found
+        </p>
+        <p class="text-xs text-[#83776C] mb-3">
+          Try searching another first name, surname, or nickname.
+        </p>
         <button
-          id="search-clear"
           type="button"
           onclick="clearSearch()"
-          aria-label="Clear search"
-          class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full text-[#7C7167] hover:bg-[#EDE4D9] flex items-center justify-center text-base font-medium"
-        >&times;</button>
+          class="min-h-[40px] px-4 rounded-full bg-[#EFE8DF] border border-[#DFD4C7] text-xs font-medium text-[#4A4139]"
+        >
+          Show All Family Members
+        </button>
       </div>
 
-      <!-- Compact Action Row -->
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <button
-            type="button"
-            onclick="toggleAllBranches(true)"
-            class="min-h-[38px] px-3.5 rounded-full bg-[#FAF6F1] border border-[#E2D8CC] text-[#4E453D] text-xs font-medium active:scale-95 transition"
-          >
-            Expand All
-          </button>
-          <button
-            type="button"
-            onclick="toggleAllBranches(false)"
-            class="min-h-[38px] px-3.5 rounded-full bg-[#FAF6F1] border border-[#E2D8CC] text-[#4E453D] text-xs font-medium active:scale-95 transition"
-          >
-            Collapse All
-          </button>
-        </div>
-        <span id="search-count" class="text-[11px] font-medium text-[#7B7066]"></span>
-      </div>
-    </section>
+      <!-- Footer -->
+    </main>
 
-    <!-- Minimal Subtle Legend (Plain Text Only, Zero Symbols) -->
-    <div class="text-center text-[11.5px] text-[#6E6359] px-2">
-      <span class="inline-block px-2 py-0.5 rounded bg-[#EAE4DD] text-[#5B524A] font-medium mr-1.5">Late</span>
-      <span>= Deceased (in memory)</span>
-    </div>
+    <script>
+      /**
+       * Exact Family Tree Data
+       * Deceased members use plain text: "Late ..." with zero symbols.
+       */
+      const PATERNAL_DATA = {
+        primary: "Girdharbhai (Dada)",
+        spouse: "Jayaben (Ba)",
+        badge: "Grandparents",
+        theme: "root",
+        children: [
+          {
+            id: "donga-bharti",
+            primary: "Bharti Fai",
+            spouse: "Ashok Fuva",
+            badge: "Eldest",
+            theme: "sage",
+            defaultOpen: true,
+            children: [
+              {
+                primary: "Risha Mavani",
+                spouse: "Bhavik Kumar",
+                children: [{ primary: "Sahaj", role: "Son" }],
+              },
+              {
+                primary: "Bansari Malaviya",
+                spouse: "Divyang Kumar",
+                children: [{ primary: "Harishri", role: "Daughter" }],
+              },
+              {
+                primary: "Ayush",
+                spouse: "Khushi",
+              },
+            ],
+          },
+          {
+            id: "donga-jyoti",
+            primary: "Jyoti Fai",
+            spouse: "Pragji Fuva",
+            badge: "Middle",
+            theme: "peach",
+            defaultOpen: true,
+            children: [
+              {
+                primary: "Darshita Viradiya",
+                spouse: "Anurag",
+                children: [{ primary: "Shreya", role: "Daughter" }],
+              },
+              {
+                primary: "Bhavin",
+              },
+            ],
+          },
+          {
+            id: "donga-mukesh",
+            primary: "Mukesh",
+            spouse: "Joshana / Jasu",
+            badge: "Youngest",
+            theme: "sky",
+            defaultOpen: true,
+            children: [{ primary: "Yutika" }, { primary: "Tanay" }],
+          },
+        ],
+      };
 
-    <!-- 1. PATERNAL SIDE: DONGA FAMILY -->
-    <section
-      id="section-paternal"
-      class="family-section bg-white/95 border border-[#EAE0D5] rounded-[2rem] p-4 sm:p-5 shadow-[0_10px_30px_rgba(92,76,60,0.05)]"
-    >
-      <div class="flex items-end justify-between gap-2 pb-3 mb-4 border-b border-[#F1EAE1]">
-        <div>
-          <span class="text-[10.5px] font-semibold tracking-widest uppercase text-[#8E8175]">1. Paternal Side</span>
-          <h2 class="text-2xl font-bold text-[#3B3632]">Donga Family</h2>
-        </div>
-        <span class="text-[11px] font-medium text-[#8C8074]">3 branches</span>
-      </div>
+      const MATERNAL_DATA = {
+        primary: "Late Ranchhodbhai (Nana)",
+        spouse: "Late Shantaben (Nani)",
+        badge: "Grandparents",
+        theme: "root",
+        children: [
+          {
+            id: "savaliya-hasmukh",
+            primary: "Hasmukh Mama",
+            spouse: "Leela Mami",
+            badge: "Eldest",
+            theme: "sage",
+            defaultOpen: false,
+            children: [
+              {
+                primary: "Dakshesh (Lalo Bhai)",
+                spouse: "Ashmita",
+                children: [
+                  { primary: "Hirva" },
+                  { primary: "Grisha" },
+                  { primary: "(Younger son)", isPlaceholder: true },
+                ],
+              },
+              {
+                primary: "Vivek (Kano Bhai)",
+                spouse: "Nidhi",
+                children: [
+                  { primary: "Happy", role: "Daughter" },
+                  { primary: "Madhav", role: "Son" },
+                ],
+              },
+            ],
+          },
+          {
+            id: "savaliya-ghanshyam",
+            primary: "Ghanshyam Mama",
+            spouse: "Premila Mami",
+            theme: "peach",
+            defaultOpen: false,
+            children: [
+              {
+                primary: "Jignesh",
+                spouse: "Sarika",
+                children: [
+                  { primary: "Gnani", role: "Daughter" },
+                  { primary: "Kashyap", role: "Son" },
+                ],
+              },
+              {
+                primary: "Devika Bhadhani",
+                spouse: "Bhavin",
+                children: [{ primary: "Devin", role: "Son" }],
+              },
+            ],
+          },
+          {
+            id: "savaliya-rasila",
+            primary: "Rasila Masi",
+            spouse: "Jayanti Masa",
+            badge: "Vasoya Family",
+            theme: "lavender",
+            defaultOpen: false,
+            children: [
+              {
+                primary: "Shital Bhuva",
+                spouse: "Abhishek",
+                children: [{ primary: "Abhish", role: "Son" }],
+              },
+              {
+                primary: "Sunita (Suni Didi) Kunt",
+                spouse: "Jignesh",
+                children: [{ primary: "Tani", role: "Daughter" }],
+              },
+              {
+                primary: "Hiren Vasoya",
+                spouse: "Hirali",
+              },
+            ],
+          },
+          {
+            id: "savaliya-nirmala",
+            primary: "Nirmala / Nimu Masi",
+            spouse: "Late Haresh Masa",
+            badge: "Pipaliya Family",
+            theme: "butter",
+            defaultOpen: false,
+            children: [
+              {
+                primary: "Hiren Pipaliya",
+                spouse: "Devanshi",
+              },
+              {
+                primary: "Khushi Paghdal",
+                spouse: "Abhi",
+              },
+            ],
+          },
+          {
+            id: "savaliya-joshna",
+            primary: "Joshana / Jasu",
+            spouse: "Mukesh",
+            badge: "Youngest",
+            theme: "sky",
+            defaultOpen: false,
+            children: [{ primary: "Yutika" }, { primary: "Tanay" }],
+          },
+        ],
+      };
 
-      <div id="paternal-tree-root"></div>
-    </section>
-
-    <!-- 2. MATERNAL SIDE: SAVALIYA FAMILY -->
-    <section
-      id="section-maternal"
-      class="family-section print-page-break bg-white/95 border border-[#EAE0D5] rounded-[2rem] p-4 sm:p-5 shadow-[0_10px_30px_rgba(92,76,60,0.05)]"
-    >
-      <div class="flex items-end justify-between gap-2 pb-3 mb-4 border-b border-[#F1EAE1]">
-        <div>
-          <span class="text-[10.5px] font-semibold tracking-widest uppercase text-[#8E8175]">2. Maternal Side</span>
-          <h2 class="text-2xl font-bold text-[#3B3632]">Savaliya Family</h2>
-        </div>
-        <span class="text-[11px] font-medium text-[#8C8074]">5 branches</span>
-      </div>
-
-      <div id="maternal-tree-root"></div>
-    </section>
-
-    <!-- Empty search state -->
-    <div id="no-results" class="hidden text-center py-8 px-4 bg-white/90 border border-[#EAE0D5] rounded-3xl">
-      <p class="font-serif-title text-lg text-[#4A4139] mb-1">No matching member found</p>
-      <p class="text-xs text-[#83776C] mb-3">Try searching another first name, surname, or nickname.</p>
-      <button
-        type="button"
-        onclick="clearSearch()"
-        class="min-h-[40px] px-4 rounded-full bg-[#EFE8DF] border border-[#DFD4C7] text-xs font-medium text-[#4A4139]"
-      >
-        Show All Family Members
-      </button>
-    </div>
-
-    <!-- Footer -->
-    <footer class="no-print text-center text-[11px] text-[#8E8277] pt-2 pb-4">
-      Donga &amp; Savaliya Families • Interactive Vanshvruksha
-    </footer>
-
-  </main>
-
-  <script>
-    /**
-     * Exact Family Tree Data
-     * Deceased members use plain text: "Late ..." with zero symbols.
-     */
-    const PATERNAL_DATA = {
-      primary: "Girdharbhai (Dada)",
-      spouse: "Jayaben (Ba)",
-      badge: "Grandparents",
-      theme: "root",
-      children: [
-        {
-          id: "donga-bharti",
-          primary: "Bharti Fai",
-          spouse: "Ashok Fuva",
-          badge: "Eldest",
-          theme: "sage",
-          defaultOpen: true,
-          children: [
-            {
-              primary: "Risha Mavani",
-              spouse: "Bhavik Kumar",
-              children: [
-                { primary: "Sahaj", role: "Son" }
-              ]
-            },
-            {
-              primary: "Bansari Malaviya",
-              spouse: "Divyang Kumar",
-              children: [
-                { primary: "Harishri", role: "Daughter" }
-              ]
-            },
-            {
-              primary: "Ayush",
-              spouse: "Khushi"
-            }
-          ]
+      const THEMES = {
+        root: {
+          bg: "#F5EFE6",
+          border: "#D9CBB8",
+          badgeBg: "#EAE0D0",
+          badgeText: "#5B4E3D",
+          line: "#CBBCA8",
+          childBg: "#FBF8F3",
         },
-        {
-          id: "donga-jyoti",
-          primary: "Jyoti Fai",
-          spouse: "Pragji Fuva",
-          badge: "Middle",
-          theme: "peach",
-          defaultOpen: true,
-          children: [
-            {
-              primary: "Darshita Viradiya",
-              spouse: "Anurag",
-              children: [
-                { primary: "Shreya", role: "Daughter" }
-              ]
-            },
-            {
-              primary: "Bhavin"
-            }
-          ]
+        sage: {
+          bg: "#EBF3EE",
+          border: "#BBD1C4",
+          badgeBg: "#D8E9DF",
+          badgeText: "#365041",
+          line: "#B4CAB9",
+          childBg: "#F5FAF7",
         },
-        {
-          id: "donga-mukesh",
-          primary: "Mukesh",
-          spouse: "Joshna / Jasu",
-          badge: "Youngest",
-          theme: "sky",
-          defaultOpen: true,
-          children: [
-            { primary: "Yutika" },
-            { primary: "Tanay" }
-          ]
-        }
-      ]
-    };
+        peach: {
+          bg: "#FBF0EC",
+          border: "#E5C3B8",
+          badgeBg: "#F3DDD5",
+          badgeText: "#6C4236",
+          line: "#DCB9AE",
+          childBg: "#FDF7F5",
+        },
+        lavender: {
+          bg: "#F1EDF7",
+          border: "#CBC0E0",
+          badgeBg: "#E3DCF0",
+          badgeText: "#4B3E66",
+          line: "#C3B7D8",
+          childBg: "#F8F6FC",
+        },
+        butter: {
+          bg: "#FDF7E4",
+          border: "#E8D59E",
+          badgeBg: "#F6ECC6",
+          badgeText: "#655422",
+          line: "#DEC999",
+          childBg: "#FEFBF1",
+        },
+        sky: {
+          bg: "#EAF2F8",
+          border: "#B8CFE0",
+          badgeBg: "#D6E6F2",
+          badgeText: "#354F63",
+          line: "#B2C9DA",
+          childBg: "#F4F8FC",
+        },
+      };
 
-    const MATERNAL_DATA = {
-      primary: "Late Ranchhodbhai (Nana)",
-      spouse: "Late Shantaben (Nani)",
-      badge: "Grandparents",
-      theme: "root",
-      children: [
-        {
-          id: "savaliya-hasmukh",
-          primary: "Hasmukh Mama",
-          spouse: "Leela Mami",
-          badge: "Eldest",
-          theme: "sage",
-          defaultOpen: false,
-          children: [
-            {
-              primary: "Dakshesh (Lalo Bhai)",
-              spouse: "Ashmita",
-              children: [
-                { primary: "Hirva" },
-                { primary: "Grisha" },
-                { primary: "(Younger son)", isPlaceholder: true }
-              ]
-            },
-            {
-              primary: "Vivek (Kano Bhai)",
-              spouse: "Nidhi",
-              children: [
-                { primary: "Happy", role: "Daughter" },
-                { primary: "Madhav", role: "Son" }
-              ]
-            }
-          ]
-        },
-        {
-          id: "savaliya-ghanshyam",
-          primary: "Ghanshyam Mama",
-          spouse: "Premila Mami",
-          theme: "peach",
-          defaultOpen: false,
-          children: [
-            {
-              primary: "Jignesh",
-              spouse: "Sarika",
-              children: [
-                { primary: "Gnani", role: "Daughter" },
-                { primary: "Kashyap", role: "Son" }
-              ]
-            },
-            {
-              primary: "Devika Bhadhani",
-              spouse: "Bhavin",
-              children: [
-                { primary: "Devin", role: "Son" }
-              ]
-            }
-          ]
-        },
-        {
-          id: "savaliya-rasila",
-          primary: "Rasila Masi",
-          spouse: "Jayanti Masa",
-          badge: "Vasoya Family",
-          theme: "lavender",
-          defaultOpen: false,
-          children: [
-            {
-              primary: "Shital Bhuva",
-              spouse: "Abhishek",
-              children: [
-                { primary: "Abhish", role: "Son" }
-              ]
-            },
-            {
-              primary: "Sunita (Suni Didi) Kunt",
-              spouse: "Jignesh",
-              children: [
-                { primary: "Tani", role: "Daughter" }
-              ]
-            },
-            {
-              primary: "Hiren Vasoya",
-              spouse: "Hirali"
-            }
-          ]
-        },
-        {
-          id: "savaliya-nirmala",
-          primary: "Nirmala Masi / Nimu Masi",
-          spouse: "Late Haresh Masa",
-          badge: "Pipaliya Family",
-          theme: "butter",
-          defaultOpen: false,
-          children: [
-            {
-              primary: "Hiren Pipaliya",
-              spouse: "Devanshi"
-            },
-            {
-              primary: "Khushi Paghdal",
-              spouse: "Abhi"
-            }
-          ]
-        },
-        {
-          id: "savaliya-joshna",
-          primary: "Joshna / Jasu",
-          spouse: "Mukesh",
-          badge: "Youngest",
-          theme: "sky",
-          defaultOpen: false,
-          children: [
-            { primary: "Yutika" },
-            { primary: "Tanay" }
-          ]
-        }
-      ]
-    };
-
-    const THEMES = {
-      root:     { bg: "#F5EFE6", border: "#D9CBB8", badgeBg: "#EAE0D0", badgeText: "#5B4E3D", line: "#CBBCA8", childBg: "#FBF8F3" },
-      sage:     { bg: "#EBF3EE", border: "#BBD1C4", badgeBg: "#D8E9DF", badgeText: "#365041", line: "#B4CAB9", childBg: "#F5FAF7" },
-      peach:    { bg: "#FBF0EC", border: "#E5C3B8", badgeBg: "#F3DDD5", badgeText: "#6C4236", line: "#DCB9AE", childBg: "#FDF7F5" },
-      lavender: { bg: "#F1EDF7", border: "#CBC0E0", badgeBg: "#E3DCF0", badgeText: "#4B3E66", line: "#C3B7D8", childBg: "#F8F6FC" },
-      butter:   { bg: "#FDF7E4", border: "#E8D59E", badgeBg: "#F6ECC6", badgeText: "#655422", line: "#DEC999", childBg: "#FEFBF1" },
-      sky:      { bg: "#EAF2F8", border: "#B8CFE0", badgeBg: "#D6E6F2", badgeText: "#354F63", line: "#B2C9DA", childBg: "#F4F8FC" }
-    };
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    /**
-     * Collects all descendant text for fast search matching.
-     */
-    function collectText(node) {
-      const parts = [node.primary || "", node.spouse || "", node.badge || "", node.role || ""];
-      if (Array.isArray(node.children)) {
-        node.children.forEach((c) => parts.push(collectText(c)));
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
       }
-      return parts.join(" ").toLowerCase();
-    }
 
-    /**
-     * Formats names so a leading "Late " is styled cleanly without any symbols.
-     */
-    function formatName(name) {
-      if (!name) return "";
-      if (name.startsWith("Late ")) {
-        return `<span class="inline-block mr-1 px-1.5 py-0.5 rounded bg-[#EAE4DD] text-[#5B524A] text-[10px] font-semibold tracking-wide align-middle">Late</span><span>${escapeHtml(name.slice(5))}</span>`;
+      /**
+       * Collects all descendant text for fast search matching.
+       */
+      function collectText(node) {
+        const parts = [
+          node.primary || "",
+          node.spouse || "",
+          node.badge || "",
+          node.role || "",
+        ];
+        if (Array.isArray(node.children)) {
+          node.children.forEach((c) => parts.push(collectText(c)));
+        }
+        return parts.join(" ").toLowerCase();
       }
-      return escapeHtml(name);
-    }
 
-    /**
-     * Renders nested children (generations 2 & 3) with vertical CSS elbow connectors.
-     */
-    function renderNestedMembers(nodes, themeKey) {
-      const t = THEMES[themeKey] || THEMES.sage;
-      return `
+      /**
+       * Formats names so a leading "Late " is styled cleanly without any symbols.
+       */
+      function formatName(name) {
+        if (!name) return "";
+        if (name.startsWith("Late ")) {
+          return `<span class="inline-block mr-1 px-1.5 py-0.5 rounded bg-[#EAE4DD] text-[#5B524A] text-[10px] font-semibold tracking-wide align-middle">Late</span><span>${escapeHtml(name.slice(5))}</span>`;
+        }
+        return escapeHtml(name);
+      }
+
+      /**
+       * Renders nested children (generations 2 & 3) with vertical CSS elbow connectors.
+       */
+      function renderNestedMembers(nodes, themeKey) {
+        const t = THEMES[themeKey] || THEMES.sage;
+        return `
         <div class="tree-children-nested space-y-2.5" style="--branch-line: ${t.line};">
-          ${nodes.map((node) => {
-            const hasChildren = Array.isArray(node.children) && node.children.length > 0;
-            const searchAttr = escapeHtml(`${node.primary || ""} ${node.spouse || ""} ${node.role || ""}`.toLowerCase());
-            return `
+          ${nodes
+            .map((node) => {
+              const hasChildren =
+                Array.isArray(node.children) && node.children.length > 0;
+              const searchAttr = escapeHtml(
+                `${node.primary || ""} ${node.spouse || ""} ${node.role || ""}`.toLowerCase(),
+              );
+              return `
               <div class="tree-item">
                 <div
                   class="member-card rounded-2xl border px-3.5 py-2.5 transition"
@@ -622,19 +688,20 @@
                 ${hasChildren ? renderNestedMembers(node.children, themeKey) : ""}
               </div>
             `;
-          }).join("")}
+            })
+            .join("")}
         </div>
       `;
-    }
+      }
 
-    /**
-     * Renders a complete family section: Grandparents root card + collapsible branch cards.
-     */
-    function renderFamily(data, targetId) {
-      const rootEl = document.getElementById(targetId);
-      const rootTheme = THEMES.root;
+      /**
+       * Renders a complete family section: Grandparents root card + collapsible branch cards.
+       */
+      function renderFamily(data, targetId) {
+        const rootEl = document.getElementById(targetId);
+        const rootTheme = THEMES.root;
 
-      const rootHtml = `
+        const rootHtml = `
         <div
           class="member-card rounded-3xl border px-4 py-3.5 text-center shadow-[0_6px_18px_rgba(92,76,60,0.05)]"
           data-search="${escapeHtml(`${data.primary} ${data.spouse} ${data.badge}`.toLowerCase())}"
@@ -654,16 +721,21 @@
         </div>
       `;
 
-      const branchesHtml = `
+        const branchesHtml = `
         <div class="tree-children-list mt-3.5 space-y-3" style="--branch-line: ${rootTheme.line};">
-          ${data.children.map((branch) => {
-            const t = THEMES[branch.theme] || THEMES.sage;
-            const isOpen = !!branch.defaultOpen;
-            const allText = escapeHtml(collectText(branch));
-            const headText = escapeHtml(`${branch.primary} ${branch.spouse || ""} ${branch.badge || ""}`.toLowerCase());
-            const childCount = Array.isArray(branch.children) ? branch.children.length : 0;
+          ${data.children
+            .map((branch) => {
+              const t = THEMES[branch.theme] || THEMES.sage;
+              const isOpen = !!branch.defaultOpen;
+              const allText = escapeHtml(collectText(branch));
+              const headText = escapeHtml(
+                `${branch.primary} ${branch.spouse || ""} ${branch.badge || ""}`.toLowerCase(),
+              );
+              const childCount = Array.isArray(branch.children)
+                ? branch.children.length
+                : 0;
 
-            return `
+              return `
               <div class="tree-item branch-wrapper" data-branch-text="${allText}">
                 <div
                   id="${branch.id}"
@@ -679,12 +751,16 @@
                     data-search="${headText}"
                   >
                     <div class="min-w-0">
-                      ${branch.badge ? `
+                      ${
+                        branch.badge
+                          ? `
                         <span class="inline-block px-2 py-0.5 rounded-full text-[9.5px] font-semibold tracking-wide mb-1"
                               style="background:${t.badgeBg}; color:${t.badgeText};">
                           ${escapeHtml(branch.badge)}
                         </span>
-                      ` : ""}
+                      `
+                          : ""
+                      }
                       <div class="text-[14.5px] font-semibold text-[#3B3632] leading-snug">
                         ${formatName(branch.primary)}
                         ${branch.spouse ? `<span class="text-[#7D7268] font-normal"> &amp; </span>${formatName(branch.spouse)}` : ""}
@@ -713,124 +789,138 @@
                 </div>
               </div>
             `;
-          }).join("")}
+            })
+            .join("")}
         </div>
       `;
 
-      rootEl.innerHTML = rootHtml + branchesHtml;
-    }
+        rootEl.innerHTML = rootHtml + branchesHtml;
+      }
 
-    /* -------- Interactions: Tabs, Accordion, Expand/Collapse All, Search -------- */
-    function setBranchState(cardEl, shouldOpen) {
-      if (!cardEl) return;
-      cardEl.classList.toggle("is-open", shouldOpen);
-      const body = cardEl.querySelector(".branch-body");
-      const btn = cardEl.querySelector("button[aria-expanded]");
-      if (body) body.classList.toggle("open", shouldOpen);
-      if (btn) {
-        btn.setAttribute("aria-expanded", String(shouldOpen));
-        const hint = btn.querySelector(".text-\\[11px\\]");
-        if (hint && hint.textContent.includes("tap to")) {
-          hint.textContent = hint.textContent.replace(/tap to (expand|collapse)/, shouldOpen ? "tap to collapse" : "tap to expand");
+      /* -------- Interactions: Tabs, Accordion, Expand/Collapse All, Search -------- */
+      function setBranchState(cardEl, shouldOpen) {
+        if (!cardEl) return;
+        cardEl.classList.toggle("is-open", shouldOpen);
+        const body = cardEl.querySelector(".branch-body");
+        const btn = cardEl.querySelector("button[aria-expanded]");
+        if (body) body.classList.toggle("open", shouldOpen);
+        if (btn) {
+          btn.setAttribute("aria-expanded", String(shouldOpen));
+          const hint = btn.querySelector(".text-\\[11px\\]");
+          if (hint && hint.textContent.includes("tap to")) {
+            hint.textContent = hint.textContent.replace(
+              /tap to (expand|collapse)/,
+              shouldOpen ? "tap to collapse" : "tap to expand",
+            );
+          }
         }
       }
-    }
 
-    function toggleBranch(id) {
-      const card = document.getElementById(id);
-      if (!card) return;
-      const isOpen = card.classList.contains("is-open");
-      setBranchState(card, !isOpen);
-    }
-
-    function toggleAllBranches(open) {
-      document.querySelectorAll(".branch-card").forEach((card) => {
-        setBranchState(card, open);
-      });
-    }
-
-    function setView(mode) {
-      const paternalSec = document.getElementById("section-paternal");
-      const maternalSec = document.getElementById("section-maternal");
-
-      ["paternal", "maternal", "all"].forEach((tab) => {
-        const btn = document.getElementById(`tab-${tab}`);
-        const isActive = tab === mode;
-        btn.classList.toggle("active", isActive);
-        btn.setAttribute("aria-selected", String(isActive));
-      });
-
-      if (mode === "paternal") {
-        paternalSec.classList.remove("hidden");
-        maternalSec.classList.add("hidden");
-      } else if (mode === "maternal") {
-        paternalSec.classList.add("hidden");
-        maternalSec.classList.remove("hidden");
-        maternalSec.classList.remove("print-page-break");
-      } else {
-        paternalSec.classList.remove("hidden");
-        maternalSec.classList.remove("hidden");
-        maternalSec.classList.add("print-page-break");
-      }
-    }
-
-    function handleSearch(rawQuery) {
-      const q = rawQuery.trim().toLowerCase();
-      const clearBtn = document.getElementById("search-clear");
-      const countEl = document.getElementById("search-count");
-      const noResults = document.getElementById("no-results");
-
-      clearBtn.classList.toggle("hidden", !q);
-
-      // Clear previous highlights
-      document.querySelectorAll(".search-match").forEach((el) => el.classList.remove("search-match"));
-
-      if (!q) {
-        document.querySelectorAll(".branch-wrapper").forEach((w) => w.classList.remove("hidden"));
-        countEl.textContent = "";
-        noResults.classList.add("hidden");
-        return;
+      function toggleBranch(id) {
+        const card = document.getElementById(id);
+        if (!card) return;
+        const isOpen = card.classList.contains("is-open");
+        setBranchState(card, !isOpen);
       }
 
-      let matchCount = 0;
-      let visibleBranches = 0;
+      function toggleAllBranches(open) {
+        document.querySelectorAll(".branch-card").forEach((card) => {
+          setBranchState(card, open);
+        });
+      }
 
-      // Filter & auto-expand matching branches
-      document.querySelectorAll(".branch-wrapper").forEach((wrapper) => {
-        const text = wrapper.getAttribute("data-branch-text") || "";
-        const card = wrapper.querySelector(".branch-card");
-        if (text.includes(q)) {
-          wrapper.classList.remove("hidden");
-          setBranchState(card, true);
-          visibleBranches++;
+      function setView(mode) {
+        const paternalSec = document.getElementById("section-paternal");
+        const maternalSec = document.getElementById("section-maternal");
+
+        ["paternal", "maternal", "all"].forEach((tab) => {
+          const btn = document.getElementById(`tab-${tab}`);
+          const isActive = tab === mode;
+          btn.classList.toggle("active", isActive);
+          btn.setAttribute("aria-selected", String(isActive));
+        });
+
+        if (mode === "paternal") {
+          paternalSec.classList.remove("hidden");
+          maternalSec.classList.add("hidden");
+        } else if (mode === "maternal") {
+          paternalSec.classList.add("hidden");
+          maternalSec.classList.remove("hidden");
+          maternalSec.classList.remove("print-page-break");
         } else {
-          wrapper.classList.add("hidden");
+          paternalSec.classList.remove("hidden");
+          maternalSec.classList.remove("hidden");
+          maternalSec.classList.add("print-page-break");
         }
-      });
+      }
 
-      // Highlight individual member cards matching query
-      document.querySelectorAll(".member-card").forEach((card) => {
-        const text = card.getAttribute("data-search") || "";
-        if (text.includes(q)) {
-          card.classList.add("search-match");
-          matchCount++;
+      function handleSearch(rawQuery) {
+        const q = rawQuery.trim().toLowerCase();
+        const clearBtn = document.getElementById("search-clear");
+        const countEl = document.getElementById("search-count");
+        const noResults = document.getElementById("no-results");
+
+        clearBtn.classList.toggle("hidden", !q);
+
+        // Clear previous highlights
+        document
+          .querySelectorAll(".search-match")
+          .forEach((el) => el.classList.remove("search-match"));
+
+        if (!q) {
+          document
+            .querySelectorAll(".branch-wrapper")
+            .forEach((w) => w.classList.remove("hidden"));
+          countEl.textContent = "";
+          noResults.classList.add("hidden");
+          return;
         }
-      });
 
-      countEl.textContent = matchCount > 0 ? `${matchCount} match${matchCount === 1 ? "" : "es"}` : "0 matches";
-      noResults.classList.toggle("hidden", visibleBranches > 0 || matchCount > 0);
-    }
+        let matchCount = 0;
+        let visibleBranches = 0;
 
-    function clearSearch() {
-      const input = document.getElementById("search-input");
-      input.value = "";
-      handleSearch("");
-      input.focus();
-    }
+        // Filter & auto-expand matching branches
+        document.querySelectorAll(".branch-wrapper").forEach((wrapper) => {
+          const text = wrapper.getAttribute("data-branch-text") || "";
+          const card = wrapper.querySelector(".branch-card");
+          if (text.includes(q)) {
+            wrapper.classList.remove("hidden");
+            setBranchState(card, true);
+            visibleBranches++;
+          } else {
+            wrapper.classList.add("hidden");
+          }
+        });
 
-    // Initialize trees on load
-    renderFamily(PATERNAL_DATA, "paternal-tree-root");
-    renderFamily(MATERNAL_DATA, "maternal-tree-root");
-  </script>
-</body>
+        // Highlight individual member cards matching query
+        document.querySelectorAll(".member-card").forEach((card) => {
+          const text = card.getAttribute("data-search") || "";
+          if (text.includes(q)) {
+            card.classList.add("search-match");
+            matchCount++;
+          }
+        });
+
+        countEl.textContent =
+          matchCount > 0
+            ? `${matchCount} match${matchCount === 1 ? "" : "es"}`
+            : "0 matches";
+        noResults.classList.toggle(
+          "hidden",
+          visibleBranches > 0 || matchCount > 0,
+        );
+      }
+
+      function clearSearch() {
+        const input = document.getElementById("search-input");
+        input.value = "";
+        handleSearch("");
+        input.focus();
+      }
+
+      // Initialize trees on load
+      renderFamily(PATERNAL_DATA, "paternal-tree-root");
+      renderFamily(MATERNAL_DATA, "maternal-tree-root");
+    </script>
+  </body>
 </html>
